@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+backend/data/finsage.db
+backend/data/uploads/*
+backend/data/samples/*
+.env
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Android build outputs
+frontend/android/.gradle/
+frontend/android/app/build/
+frontend/android/build/
+frontend/android/local.properties
+
+# OS
+.DS_Store
+Thumbs.db
