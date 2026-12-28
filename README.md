@@ -38,7 +38,7 @@ FinSage AI/
 │   │   └── main.py        # FastAPI entrypoint, sample seeding & SPA serving
 │   ├── data/              # SQLite DB, uploaded PDFs, sample PDFs
 │   └── tests/             # Pytest test suite
-├── frontend/              # React + TypeScript + Vite + Tailwind CSS + Recharts + Capacitor Android
+├── frontend/              # React + TypeScript + Vite + Tailwind CSS + Recharts + PWA
 ├── desktop_app.py         # Native Windows desktop window launcher (pywebview)
 ├── Create_Desktop_Shortcut.ps1
 ├── requirements.txt
@@ -66,13 +66,13 @@ FinSage AI/
 
 ---
 
-## Standalone Android APK (Phone App)
+## Standalone Mobile & Web App (PWA)
 
-FinSage AI includes a Capacitor Android project (`frontend/android/`) and an automated GitHub Actions build workflow (`.github/workflows/build-android-apk.yml`).
+FinSage AI deploys automatically to GitHub Pages via `.github/workflows/deploy-mobile-pwa.yml` over HTTPS:
 
-1. Push to `main` on GitHub (or run **Build FinSage AI Android APK** manually from the **Actions** tab).
-2. Download the **`FinSage-AI-Android-APK`** artifact zip when the workflow finishes.
-3. Extract `app-debug.apk`, transfer it to your Android phone, and tap to install. The app runs completely standalone on your phone using on-device PDF.js extraction and IndexedDB storage.
+- **URL:** `https://farhansohail07.github.io/finsage-ai/`
+- **Android (Chrome):** Open the URL and tap **Install App** (or menu **⋮ → Install app**). Chrome installs it into your App Drawer and it runs offline on-device using `PDF.js` and `IndexedDB`.
+- **iPhone (Safari):** Open the URL and tap **Share → Add to Home Screen**.
 
 ---
 
