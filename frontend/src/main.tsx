@@ -5,7 +5,7 @@ import { App } from './App';
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
       // ignore registration failure in non-supported contexts
     });
   });

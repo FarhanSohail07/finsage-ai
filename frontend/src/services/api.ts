@@ -10,7 +10,10 @@ import {
 const API_BASE = '/api/v1';
 
 async function isBackendReachable(): Promise<boolean> {
-  if (typeof window !== 'undefined' && window.location.protocol === 'capacitor:') {
+  if (
+    typeof window !== 'undefined' &&
+    (window.location.protocol === 'capacitor:' || window.location.hostname.endsWith('github.io'))
+  ) {
     return false;
   }
   try {
