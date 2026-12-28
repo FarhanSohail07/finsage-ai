@@ -66,13 +66,13 @@ export function AnalysisPage({
   const currentPageObj = detail?.pages.find((p) => p.page_number === activePage) ?? detail?.pages[0];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <span className="text-[11px] font-mono uppercase tracking-widest text-secondary font-semibold">
             Document Analysis
           </span>
-          <h2 className="font-display text-3xl font-semibold text-navy-deep mt-0.5">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-navy-deep mt-0.5">
             Section Navigator &amp; Page Evidence
           </h2>
         </div>
@@ -80,7 +80,7 @@ export function AnalysisPage({
         <select
           value={effectiveId ?? ''}
           onChange={(e) => onSelectDocId(Number(e.target.value))}
-          className="rounded-lg bg-surface-lowest border border-outline-variant px-4 py-2 text-sm font-medium text-navy-deep focus:outline-none focus:border-navy-deep"
+          className="w-full md:w-auto max-w-full rounded-lg bg-surface-lowest border border-outline-variant px-3.5 py-2 text-sm font-medium text-navy-deep focus:outline-none focus:border-navy-deep"
         >
           {documents.map((doc) => (
             <option key={doc.id} value={doc.id}>
@@ -105,9 +105,9 @@ export function AnalysisPage({
 
       {detail && !loading && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-1 space-y-6">
-            <div className="rounded-2xl bg-surface-lowest border border-outline-variant p-5">
-              <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="lg:col-span-1 min-w-0 space-y-6">
+            <div className="rounded-2xl bg-surface-lowest border border-outline-variant p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <h3 className="text-sm font-semibold text-navy-deep flex items-center gap-2">
                   <FileText className="w-4 h-4 text-secondary" />
                   Document Summary
@@ -116,12 +116,12 @@ export function AnalysisPage({
                   {detail.summary_method}
                 </span>
               </div>
-              <pre className="whitespace-pre-wrap font-body text-xs text-on-surface-variant leading-relaxed bg-surface-low rounded-xl p-3.5 border border-outline-variant">
+              <pre className="whitespace-pre-wrap break-words font-body text-xs text-on-surface-variant leading-relaxed bg-surface-low rounded-xl p-3.5 border border-outline-variant">
                 {detail.summary || 'No summary generated.'}
               </pre>
             </div>
 
-            <div className="rounded-2xl bg-surface-lowest border border-outline-variant p-5">
+            <div className="rounded-2xl bg-surface-lowest border border-outline-variant p-4 sm:p-5">
               <h3 className="text-sm font-semibold text-navy-deep flex items-center gap-2 mb-3">
                 <Tag className="w-4 h-4 text-secondary" />
                 Identified Sections ({detail.sections.length})
@@ -143,7 +143,7 @@ export function AnalysisPage({
                         </span>
                       </div>
                       {sec.excerpt && (
-                        <p className="text-[11px] text-on-surface-variant mt-1 line-clamp-2">{sec.excerpt}</p>
+                        <p className="text-[11px] text-on-surface-variant mt-1 line-clamp-2 break-words">{sec.excerpt}</p>
                       )}
                     </button>
                   ))}
@@ -152,7 +152,7 @@ export function AnalysisPage({
             </div>
           </div>
 
-          <div className="lg:col-span-2 rounded-2xl bg-surface-lowest border border-outline-variant p-5 flex flex-col">
+          <div className="lg:col-span-2 min-w-0 rounded-2xl bg-surface-lowest border border-outline-variant p-4 sm:p-5 flex flex-col">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-surface-container">
               <h3 className="text-sm font-semibold text-navy-deep flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-secondary" />
@@ -175,9 +175,9 @@ export function AnalysisPage({
               </div>
             </div>
 
-            <div className="mt-4 flex-1 bg-surface-low rounded-xl border border-outline-variant p-4 overflow-y-auto max-h-[600px]">
+            <div className="mt-4 flex-1 bg-surface-low rounded-xl border border-outline-variant p-3.5 sm:p-4 overflow-y-auto max-h-[380px] sm:max-h-[600px]">
               {currentPageObj ? (
-                <pre className="whitespace-pre-wrap font-mono text-xs text-on-surface leading-relaxed">
+                <pre className="whitespace-pre-wrap break-words font-mono text-xs text-on-surface leading-relaxed">
                   {currentPageObj.text_content}
                 </pre>
               ) : (

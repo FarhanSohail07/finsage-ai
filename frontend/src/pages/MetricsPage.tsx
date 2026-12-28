@@ -30,13 +30,13 @@ export function MetricsPage({ documents }: MetricsPageProps) {
     }));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <span className="text-[11px] font-mono uppercase tracking-widest text-secondary font-semibold">
             Standardized Financial Data
           </span>
-          <h2 className="font-display text-3xl font-semibold text-navy-deep mt-0.5">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-navy-deep mt-0.5">
             Extracted Financial Metrics
           </h2>
         </div>
@@ -44,7 +44,7 @@ export function MetricsPage({ documents }: MetricsPageProps) {
         <select
           value={activeDoc.id}
           onChange={(e) => setSelectedDocId(Number(e.target.value))}
-          className="rounded-lg bg-surface-lowest border border-outline-variant px-4 py-2 text-sm font-medium text-navy-deep focus:outline-none focus:border-navy-deep"
+          className="w-full md:w-auto max-w-full rounded-lg bg-surface-lowest border border-outline-variant px-3.5 py-2 text-sm font-medium text-navy-deep focus:outline-none focus:border-navy-deep"
         >
           {documents.map((doc) => (
             <option key={doc.id} value={doc.id}>
@@ -89,17 +89,17 @@ export function MetricsPage({ documents }: MetricsPageProps) {
       </div>
 
       {chartData.length > 0 && (
-        <div className="rounded-2xl bg-surface-lowest border border-outline-variant p-6">
-          <h3 className="font-display text-xl font-semibold text-navy-deep mb-1">
+        <div className="rounded-2xl bg-surface-lowest border border-outline-variant p-4 sm:p-6 min-w-0">
+          <h3 className="font-display text-lg sm:text-xl font-semibold text-navy-deep mb-1">
             {activeDoc.company_name || activeDoc.filename} — Metric Breakdown (USD Millions)
           </h3>
           <p className="text-xs text-on-surface-variant mb-4">All values normalized to USD Millions</p>
-          <div className="h-72">
+          <div className="h-60 sm:h-72 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E0E2EA" />
-                <XAxis dataKey="metric" stroke="#44474D" fontSize={12} />
-                <YAxis stroke="#44474D" fontSize={12} />
+                <XAxis dataKey="metric" stroke="#44474D" fontSize={11} />
+                <YAxis stroke="#44474D" fontSize={11} width={45} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#0A1F38',
@@ -115,7 +115,31 @@ export function MetricsPage({ documents }: MetricsPageProps) {
         </div>
       )}
 
-      <div className="rounded-2xl bg-surface-lowest border border-outline-variant overflow-hidden">
+      {/* Mobile Audit Trail Cards */}
+      <div className="md:hidden space-y-3">
+        <h3 className="text-sm font-semibold text-navy-deep">Metric Extraction Audit Trail</h3>
+        {activeDoc.metrics.map((m) => (
+          <div key={m.id} className="rounded-xl bg-surface-lowest border border-outline-variant p-4 space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-sm text-navy-deep">{m.metric_label}</span>
+              <span className="font-mono text-sm font-semibold text-navy-deep">
+                {m.value !== null ? `$${m.value.toLocaleString('en-US', { maximumFractionDigits: 2 })}M` : '—'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-[11px] font-mono text-on-surface-variant">
+              <span>Page: {m.page_number ?? '—'}</span>
+              <span className="text-success font-semibold">{Math.round(m.confidence * 100)}%</span>
+            </div>
+            {m.raw_text && (
+              <p className="text-xs font-mono text-on-surface-variant break-words pt-1 border-t border-surface-container">
+                {m.raw_text}
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden md:block rounded-2xl bg-surface-lowest border border-outline-variant overflow-hidden">
         <div className="px-5 py-4 border-b border-outline-variant">
           <h3 className="text-sm font-semibold text-navy-deep">Metric Extraction Audit Trail</h3>
         </div>

@@ -51,14 +51,14 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-on-surface">
+    <div className="min-h-[100dvh] flex flex-col bg-surface text-on-surface overflow-x-hidden">
       <TopNav
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         documentCount={overview?.total_documents ?? 0}
       />
 
-      <main className="flex-1 pb-24 md:pb-12">
+      <main className="flex-1 w-full min-w-0 pb-24 md:pb-12">
         {loading && !overview ? (
           <div className="flex items-center justify-center h-64 gap-3 text-navy-deep">
             <Loader2 className="w-5 h-5 animate-spin" />

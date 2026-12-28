@@ -80,12 +80,12 @@ export function UploadPage({ onUploadSuccess, onSamplesLoaded }: UploadPageProps
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 space-y-6">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
       <div>
         <span className="text-[11px] font-mono uppercase tracking-widest text-secondary font-semibold">
           PDF Ingestion Pipeline
         </span>
-        <h2 className="font-display text-3xl font-semibold text-navy-deep mt-1">
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold text-navy-deep mt-1">
           Upload Financial Document
         </h2>
         <p className="text-sm text-on-surface-variant mt-1">
@@ -110,9 +110,9 @@ export function UploadPage({ onUploadSuccess, onSamplesLoaded }: UploadPageProps
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl bg-surface-lowest border border-outline-variant p-6 space-y-5 shadow-sm"
+        className="rounded-2xl bg-surface-lowest border border-outline-variant p-4 sm:p-6 space-y-5 shadow-sm"
       >
-        <label className="block border-2 border-dashed border-outline-variant hover:border-navy-deep rounded-xl p-8 text-center cursor-pointer transition-colors bg-surface-low/60">
+        <label className="block border-2 border-dashed border-outline-variant hover:border-navy-deep rounded-xl p-6 sm:p-8 text-center cursor-pointer transition-colors bg-surface-low/60">
           <input type="file" accept=".pdf,application/pdf" onChange={handleFileChange} className="hidden" />
           <div className="w-12 h-12 rounded-full bg-navy-deep text-champagne-gold flex items-center justify-center mx-auto mb-3">
             <FileUp className="w-5 h-5" />
@@ -186,12 +186,12 @@ export function UploadPage({ onUploadSuccess, onSamplesLoaded }: UploadPageProps
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
           <button
             type="button"
             onClick={handleLoadSamples}
             disabled={loadingSamples}
-            className="px-4 py-2.5 rounded-md bg-surface-low hover:bg-surface-container text-navy-deep border border-outline-variant text-xs font-semibold transition-colors flex items-center gap-2 disabled:opacity-50"
+            className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-md bg-surface-low hover:bg-surface-container text-navy-deep border border-outline-variant text-xs font-semibold transition-colors flex items-center gap-2 disabled:opacity-50"
           >
             {loadingSamples ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -204,7 +204,7 @@ export function UploadPage({ onUploadSuccess, onSamplesLoaded }: UploadPageProps
           <button
             type="submit"
             disabled={uploading || !file}
-            className="px-5 py-2.5 rounded-md bg-navy-deep hover:bg-navy-muted text-white text-sm font-semibold transition-colors flex items-center gap-2 disabled:opacity-50"
+            className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-md bg-navy-deep hover:bg-navy-muted text-white text-sm font-semibold transition-colors flex items-center gap-2 disabled:opacity-50"
           >
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileUp className="w-4 h-4" />}
             {uploading ? 'Extracting & Analyzing...' : 'Upload & Analyze PDF'}

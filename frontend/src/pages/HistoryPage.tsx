@@ -38,25 +38,25 @@ export function HistoryPage({ documents, onInspectDocument, onRefresh }: History
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8 space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <span className="text-[11px] font-mono uppercase tracking-widest text-secondary font-semibold">
             Document History
           </span>
-          <h2 className="font-display text-3xl font-semibold text-navy-deep mt-0.5">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-navy-deep mt-0.5">
             Ingested Financial Filings
           </h2>
         </div>
 
-        <div className="relative">
+        <div className="relative w-full sm:w-72">
           <Search className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by company, ticker, filename..."
-            className="pl-9 pr-4 py-2 rounded-lg bg-surface-lowest border border-outline-variant text-sm text-on-surface placeholder-on-surface-variant/60 focus:outline-none focus:border-navy-deep w-72"
+            className="pl-9 pr-4 py-2 rounded-lg bg-surface-lowest border border-outline-variant text-sm text-on-surface placeholder-on-surface-variant/60 focus:outline-none focus:border-navy-deep w-full"
           />
         </div>
       </div>
@@ -67,7 +67,63 @@ export function HistoryPage({ documents, onInspectDocument, onRefresh }: History
         </div>
       )}
 
-      <div className="rounded-2xl bg-surface-lowest border border-outline-variant overflow-hidden">
+      {/* Mobile Cards */}
+      <div className="md:hidden space-y-3">
+        {filtered.map((doc) => (
+          <div key={doc.id} className="rounded-xl bg-surface-lowest border border-outline-variant p-4 space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <div className="font-semibold text-sm text-navy-deep break-words">
+                  {doc.company_name || doc.filename}
+                </div>
+                <div className="text-[11px] font-mono text-on-surface-variant truncate mt-0.5">{doc.filename}</div>
+              </div>
+              {doc.ticker && (
+                <span className="shrink-0 text-[11px] font-mono px-2 py-0.5 rounded bg-[#FFEEDC] text-secondary">
+                  {doc.ticker}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-on-surface-variant pt-2 border-t border-surface-container">
+              <span className="font-mono">
+                {doc.page_count}p · {doc.word_count.toLocaleString()}w · {(doc.file_size_bytes / 1024).toFixed(1)} KB
+              </span>
+              <div className="inline-flex items-center gap-2">
+                <button
+                  onClick={() => onInspectDocument(doc.id)}
+                  title="Analyze Document"
+                  className="p-2 rounded-md bg-surface-low text-navy-deep border border-outline-variant"
+                >
+                  <Eye className="w-4 h-4" />
+                </button>
+                <a
+                  href={getDownloadUrl(doc.id)}
+                  title="Download PDF"
+                  className="p-2 rounded-md bg-surface-low text-navy-deep border border-outline-variant"
+                >
+                  <Download className="w-4 h-4" />
+                </a>
+                <button
+                  onClick={() => handleDelete(doc.id)}
+                  disabled={deletingId === doc.id}
+                  title="Delete Document"
+                  className="p-2 rounded-md bg-surface-low text-error border border-outline-variant disabled:opacity-50"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+        {filtered.length === 0 && (
+          <div className="rounded-xl bg-surface-lowest border border-outline-variant p-6 text-center text-sm text-on-surface-variant">
+            No matching documents found.
+          </div>
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block rounded-2xl bg-surface-lowest border border-outline-variant overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-surface-low text-xs text-on-surface-variant border-b border-outline-variant">

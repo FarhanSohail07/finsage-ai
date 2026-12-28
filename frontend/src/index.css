@@ -3,7 +3,9 @@
 @tailwind utilities;
 
 @layer base {
+  html,
   body {
+    overflow-x: hidden;
     background-color: #F8F9FB;
     color: #191C1E;
     font-family: 'Poppins', system-ui, -apple-system, sans-serif;

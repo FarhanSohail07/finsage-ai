@@ -95,33 +95,33 @@ export function OverviewPage({
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Hero Executive Overview Band */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
           {/* Left Editorial Intro */}
-          <div className="lg:col-span-7 flex flex-col gap-4">
-            <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-secondary font-semibold">
+          <div className="lg:col-span-7 min-w-0 flex flex-col gap-3 sm:gap-4">
+            <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-secondary font-semibold">
               Phase 1 · Deterministic Financial Intelligence
             </span>
-            <h1 className="font-display text-4xl sm:text-[44px] leading-[1.15] font-semibold text-navy-deep tracking-tight">
+            <h1 className="font-display text-3xl sm:text-[44px] leading-[1.15] font-semibold text-navy-deep tracking-tight">
               Financial Clarity.
               <span className="block text-secondary">Verified Evidence.</span>
             </h1>
-            <p className="text-[15px] text-on-surface-variant leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-[15px] text-on-surface-variant leading-relaxed max-w-xl">
               Deterministic page-by-page extraction across 10-K and annual filings. Every metric is
               normalized to USD Millions with raw source citations and zero LLM fabrication.
             </p>
 
             {/* Filing Switcher Pills */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+            <div className="flex flex-wrap items-center gap-2 pt-1 sm:pt-2">
               {overview.documents.map((doc) => {
                 const isSelected = activeDoc?.id === doc.id;
                 return (
                   <button
                     key={doc.id}
                     onClick={() => setSelectedDocId(doc.id)}
-                    className={`px-3.5 py-2 rounded-md text-xs font-semibold border transition-colors ${
+                    className={`px-3 sm:px-3.5 py-2 rounded-md text-xs font-semibold border transition-colors ${
                       isSelected
                         ? 'bg-navy-deep text-white border-navy-deep'
                         : 'bg-surface-lowest text-on-surface-variant border-outline-variant hover:border-navy-deep hover:text-navy-deep'
@@ -135,7 +135,7 @@ export function OverviewPage({
               <button
                 onClick={handleEnsureSamples}
                 disabled={loadingSamples}
-                className="px-3.5 py-2 rounded-md text-xs font-semibold border border-outline-variant bg-surface-lowest text-navy-deep hover:bg-surface-low transition-colors inline-flex items-center gap-1.5"
+                className="px-3 sm:px-3.5 py-2 rounded-md text-xs font-semibold border border-outline-variant bg-surface-lowest text-navy-deep hover:bg-surface-low transition-colors inline-flex items-center gap-1.5"
               >
                 {loadingSamples ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -148,8 +148,8 @@ export function OverviewPage({
           </div>
 
           {/* Right Deep Navy Spotlight Card */}
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl bg-navy-deep text-white p-6 shadow-xl border border-navy-muted relative overflow-hidden">
+          <div className="lg:col-span-5 min-w-0">
+            <div className="rounded-2xl bg-navy-deep text-white p-5 sm:p-6 shadow-xl border border-navy-muted relative overflow-hidden">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-champagne-gold">
                   {activeDoc?.ticker || 'FILING'} · {activeDoc?.fiscal_year || 'FY2024'}
@@ -315,18 +315,18 @@ export function OverviewPage({
       {/* Cross-Filing Benchmark + Evidence Trail */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Recharts Cross-Filing Benchmark */}
-        <div className="lg:col-span-7 rounded-2xl bg-surface-lowest border border-outline-variant p-6">
+        <div className="lg:col-span-7 min-w-0 rounded-2xl bg-surface-lowest border border-outline-variant p-4 sm:p-6">
           <span className="text-[11px] font-mono uppercase tracking-widest text-secondary font-semibold">
             Cross-Filing Benchmark
           </span>
-          <h3 className="font-display text-2xl font-semibold text-navy-deep mt-0.5">
+          <h3 className="font-display text-xl sm:text-2xl font-semibold text-navy-deep mt-0.5">
             Financial Statement Comparison
           </h3>
 
-          <div className="inline-flex rounded-lg bg-surface-low p-1 border border-outline-variant mt-4 mb-5">
+          <div className="inline-flex flex-wrap rounded-lg bg-surface-low p-1 border border-outline-variant mt-4 mb-5 gap-1">
             <button
               onClick={() => setChartMode('performance')}
-              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                 chartMode === 'performance' ? 'bg-navy-deep text-white' : 'text-on-surface-variant'
               }`}
             >
@@ -334,7 +334,7 @@ export function OverviewPage({
             </button>
             <button
               onClick={() => setChartMode('balance')}
-              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
                 chartMode === 'balance' ? 'bg-navy-deep text-white' : 'text-on-surface-variant'
               }`}
             >
@@ -342,12 +342,12 @@ export function OverviewPage({
             </button>
           </div>
 
-          <div className="h-64">
+          <div className="h-56 sm:h-64 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E0E2EA" />
                 <XAxis dataKey="name" stroke="#44474D" fontSize={12} />
-                <YAxis stroke="#44474D" fontSize={12} />
+                <YAxis stroke="#44474D" fontSize={12} width={45} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#0A1F38',
@@ -356,7 +356,7 @@ export function OverviewPage({
                     borderRadius: '8px',
                   }}
                 />
-                <Legend />
+                <Legend wrapperStyle={{ fontSize: '12px' }} />
                 {chartMode === 'performance' ? (
                   <>
                     <Bar dataKey="Total Revenue" fill="#0A1F38" radius={[4, 4, 0, 0]} />
@@ -375,8 +375,8 @@ export function OverviewPage({
         </div>
 
         {/* Right: Evidence Trail */}
-        <div className="lg:col-span-5 rounded-2xl bg-surface-lowest border border-outline-variant p-6 flex flex-col justify-between">
-          <div>
+        <div className="lg:col-span-5 min-w-0 rounded-2xl bg-surface-lowest border border-outline-variant p-4 sm:p-6 flex flex-col justify-between">
+          <div className="min-w-0">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-mono uppercase tracking-widest text-secondary font-semibold">
                 Evidence Trail
@@ -387,7 +387,7 @@ export function OverviewPage({
                 </span>
               )}
             </div>
-            <h3 className="font-display text-2xl font-semibold text-navy-deep mt-0.5">
+            <h3 className="font-display text-xl sm:text-2xl font-semibold text-navy-deep mt-0.5">
               {activeMetric?.metric_label ?? 'Select a Metric'}
             </h3>
 
@@ -417,7 +417,7 @@ export function OverviewPage({
               <p className="text-[10px] font-mono uppercase tracking-widest text-on-surface-variant font-semibold mb-1.5">
                 Raw PDF Evidence Snippet
               </p>
-              <p className="font-mono text-xs text-on-surface leading-relaxed">
+              <p className="font-mono text-xs text-on-surface leading-relaxed break-words">
                 {activeMetric?.raw_text ? `"${activeMetric.raw_text}"` : 'No matching evidence snippet found.'}
               </p>
             </div>
@@ -456,7 +456,52 @@ export function OverviewPage({
           </button>
         </div>
 
-        <div className="rounded-2xl bg-surface-lowest border border-outline-variant overflow-hidden">
+        {/* Mobile Cards */}
+        <div className="md:hidden space-y-3">
+          {overview.documents.map((doc) => {
+            const netIncome = doc.metrics.find((m) => m.metric_key === 'net_income')?.value;
+            const isActive = activeDoc?.id === doc.id;
+            return (
+              <div
+                key={doc.id}
+                className="rounded-xl bg-surface-lowest border border-outline-variant p-4 space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-sm text-navy-deep truncate">
+                      {doc.company_name || doc.filename}
+                    </p>
+                    <p className="font-mono text-[11px] text-on-surface-variant truncate mt-0.5">
+                      {doc.filename}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 px-2 py-0.5 rounded text-[11px] font-mono font-semibold ${
+                      isActive ? 'bg-[#FFEEDC] text-secondary' : 'bg-surface-low text-on-surface-variant'
+                    }`}
+                  >
+                    {doc.ticker || 'N/A'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs pt-2 border-t border-surface-container">
+                  <span className="font-mono text-on-surface-variant">
+                    {doc.page_count}p · {doc.sections.length} sec ·{' '}
+                    <strong className="text-navy-deep">{formatMillions(netIncome)}</strong>
+                  </span>
+                  <button
+                    onClick={() => onInspectDocument(doc.id)}
+                    className="font-semibold text-navy-deep hover:text-secondary inline-flex items-center gap-1"
+                  >
+                    Inspect <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block rounded-2xl bg-surface-lowest border border-outline-variant overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-surface-low border-b border-outline-variant text-xs text-on-surface-variant">
