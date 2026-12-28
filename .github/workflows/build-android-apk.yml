@@ -30,6 +30,7 @@ jobs:
       - name: Install frontend dependencies and build
         working-directory: frontend
         run: |
+          rm -f package-lock.json tsconfig.tsbuildinfo
           npm install --no-audit --no-fund
           npm run build
           npx cap sync android
