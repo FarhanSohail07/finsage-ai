@@ -11,6 +11,7 @@ backend/data/samples/*
 # Node / Frontend
 frontend/node_modules/
 frontend/dist/
+*.tsbuildinfo
 
 # Android build outputs
 frontend/android/.gradle/
