@@ -12,7 +12,7 @@ $Shortcut = $WshShell.CreateShortcut($ShortcutPath)
 $Shortcut.TargetPath = $PythonW
 $Shortcut.Arguments = "`"$ProjectRoot\desktop_app.py`""
 $Shortcut.WorkingDirectory = $ProjectRoot
-$Shortcut.IconLocation = Join-Path $ProjectRoot "finsage_v2.ico"
+$Shortcut.IconLocation = Join-Path $ProjectRoot "finsage_atelier.ico"
 $Shortcut.Description = "FinSage AI Desktop Application"
 $Shortcut.Save()
 

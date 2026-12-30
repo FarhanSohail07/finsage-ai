@@ -234,32 +234,34 @@ export function OverviewPage({
                   key={m.id}
                   type="button"
                   onClick={() => setSelectedMetricKey(m.metric_key)}
-                  className={`w-full py-3.5 px-2.5 flex items-center justify-between gap-3 text-left rounded-xl transition-colors ${
+                  className={`w-full py-3 px-1.5 sm:px-2.5 flex items-center justify-between gap-2 sm:gap-3 text-left rounded-xl transition-colors ${
                     isSelected ? 'bg-surface-low' : 'hover:bg-surface-low'
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                     <span
-                      className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
+                      className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0 ${
                         isSelected
                           ? 'bg-primary text-on-primary'
                           : 'bg-surface-container text-on-surface-variant'
                       }`}
                     >
-                      <Icon className="w-[18px] h-[18px]" />
+                      <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-on-surface truncate">{m.metric_label}</p>
-                      <p className="text-xs text-on-surface-variant truncate">
-                        {m.page_number ? `Page ${m.page_number}` : 'Not matched'} · {m.extraction_method}
+                      <p className="text-[13px] sm:text-sm font-semibold text-on-surface truncate">
+                        {m.metric_label}
+                      </p>
+                      <p className="text-[11px] sm:text-xs text-on-surface-variant truncate">
+                        {m.page_number ? `Page ${m.page_number}` : 'Not matched'}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="font-mono text-sm font-semibold text-on-surface tabular-nums">
+                  <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <span className="font-mono text-xs sm:text-sm font-semibold text-on-surface tabular-nums">
                       {formatMillions(m.value)}
                     </span>
-                    <span className="font-mono text-xs font-medium text-secondary tabular-nums">
+                    <span className="font-mono text-[11px] sm:text-xs font-medium text-secondary tabular-nums">
                       {Math.round(m.confidence * 100)}%
                     </span>
                   </div>

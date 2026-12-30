@@ -64,7 +64,7 @@ def main():
         print("Error: FinSage AI backend failed to start.")
         sys.exit(1)
 
-    icon_path = ROOT_DIR / "finsage_v2.ico"
+    icon_path = ROOT_DIR / "finsage_atelier.ico"
 
     webview.create_window(
         title="FinSage AI — Warm Atelier Workspace",

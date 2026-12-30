@@ -75,7 +75,7 @@ export function WorkspaceShell({
   return (
     <div className="min-h-[100dvh] bg-secondary text-on-surface sm:p-4 lg:p-6 overflow-x-hidden">
       {/* Framed Warm Atelier Application Window */}
-      <div className="max-w-7xl mx-auto bg-surface sm:rounded-3xl border border-outline-variant shadow-lg overflow-hidden flex flex-col lg:flex-row min-h-[100dvh] sm:min-h-[calc(100dvh-2rem)] lg:min-h-[calc(100dvh-3rem)]">
+      <div className="max-w-7xl mx-auto bg-surface sm:rounded-3xl border-0 sm:border border-outline-variant shadow-lg overflow-hidden flex flex-col lg:flex-row min-h-[100dvh] sm:min-h-[calc(100dvh-2rem)] lg:min-h-[calc(100dvh-3rem)]">
         {/* Left Sidebar Navigation (Desktop & Tablet) */}
         <aside className="w-full lg:w-56 bg-surface-low border-b lg:border-b-0 lg:border-r border-outline-variant p-4 sm:p-5 lg:p-6 flex flex-col justify-between gap-4 lg:gap-8 shrink-0">
           <div className="flex flex-col gap-4 lg:gap-8">
@@ -185,8 +185,8 @@ export function WorkspaceShell({
         {/* Main Workspace Area */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Top Search & Action Header */}
-          <header className="px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 border-b border-outline-variant bg-surface-lowest flex flex-wrap items-center justify-between gap-3">
-            <div className="relative flex-1 min-w-[200px] max-w-md">
+          <header className="px-4 sm:px-6 lg:px-8 py-3 sm:py-4 border-b border-outline-variant bg-surface-lowest flex flex-wrap items-center justify-between gap-3">
+            <div className="relative flex-1 min-w-0 w-full md:max-w-md">
               <Search
                 className="w-[17px] h-[17px] text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
@@ -252,7 +252,7 @@ export function WorkspaceShell({
               key={item.id}
               type="button"
               onClick={() => onSelectTab(item.id)}
-              className={`flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold transition-colors ${
+              className={`flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] sm:text-[11px] font-semibold transition-colors ${
                 isActive ? 'text-on-primary bg-primary/25' : 'text-on-surface-variant'
               }`}
             >
