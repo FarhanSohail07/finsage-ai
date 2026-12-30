@@ -80,12 +80,12 @@ export function UploadPage({ onUploadSuccess, onSamplesLoaded }: UploadPageProps
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
+    <div className="max-w-3xl mx-auto space-y-6">
       <div>
         <span className="text-[11px] font-mono uppercase tracking-widest text-secondary font-semibold">
           PDF Ingestion Pipeline
         </span>
-        <h2 className="font-display text-2xl sm:text-3xl font-semibold text-navy-deep mt-1">
+        <h2 className="font-headline text-2xl sm:text-3xl font-semibold text-on-surface mt-1">
           Upload Financial Document
         </h2>
         <p className="text-sm text-on-surface-variant mt-1">
@@ -95,14 +95,14 @@ export function UploadPage({ onUploadSuccess, onSamplesLoaded }: UploadPageProps
       </div>
 
       {error && (
-        <div className="rounded-xl bg-[#FFDAD6] border border-error/30 px-4 py-3 text-sm text-error flex items-center gap-2.5">
+        <div className="rounded-2xl bg-error-container border border-error/30 px-4 py-3 text-sm text-on-error-container flex items-center gap-2.5">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {successMsg && (
-        <div className="rounded-xl bg-success-container border border-success/30 px-4 py-3 text-sm text-success flex items-center gap-2.5">
+        <div className="rounded-2xl bg-success-container border border-success/30 px-4 py-3 text-sm text-on-success-container flex items-center gap-2.5">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{successMsg}</span>
         </div>
@@ -110,23 +110,25 @@ export function UploadPage({ onUploadSuccess, onSamplesLoaded }: UploadPageProps
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl bg-surface-lowest border border-outline-variant p-4 sm:p-6 space-y-5 shadow-sm"
+        className="rounded-2xl bg-surface-lowest border border-outline-variant p-5 sm:p-7 space-y-5"
       >
-        <label className="block border-2 border-dashed border-outline-variant hover:border-navy-deep rounded-xl p-6 sm:p-8 text-center cursor-pointer transition-colors bg-surface-low/60">
+        <label className="block border-2 border-dashed border-outline-variant hover:border-primary rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition-colors bg-surface-low">
           <input type="file" accept=".pdf,application/pdf" onChange={handleFileChange} className="hidden" />
-          <div className="w-12 h-12 rounded-full bg-navy-deep text-champagne-gold flex items-center justify-center mx-auto mb-3">
+          <div className="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center mx-auto mb-3">
             <FileUp className="w-5 h-5" />
           </div>
           {file ? (
             <div>
-              <p className="text-sm font-semibold text-navy-deep">{file.name}</p>
+              <p className="text-sm font-semibold text-on-surface break-all">{file.name}</p>
               <p className="text-xs font-mono text-on-surface-variant mt-1">
                 {(file.size / 1024).toFixed(1)} KB · Ready to ingest
               </p>
             </div>
           ) : (
             <div>
-              <p className="text-sm font-semibold text-navy-deep">Click to choose a PDF financial report</p>
+              <p className="text-sm font-semibold text-on-surface">
+                Click to choose a PDF financial report
+              </p>
               <p className="text-xs text-on-surface-variant mt-1">
                 Supports annual reports, 10-K, 10-Q, and financial statements (max 25 MB)
               </p>
@@ -136,7 +138,7 @@ export function UploadPage({ onUploadSuccess, onSamplesLoaded }: UploadPageProps
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-navy-deep mb-1.5">
+            <label className="block text-xs font-semibold text-on-surface mb-1.5">
               Company Name (optional)
             </label>
             <input
@@ -144,11 +146,11 @@ export function UploadPage({ onUploadSuccess, onSamplesLoaded }: UploadPageProps
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
               placeholder="Auto-detected if blank"
-              className="w-full rounded-lg bg-surface-low border border-outline-variant px-3.5 py-2.5 text-sm text-on-surface placeholder-on-surface-variant/60 focus:outline-none focus:border-navy-deep"
+              className="w-full rounded-xl bg-surface-low border border-outline-variant px-3.5 py-2.5 text-sm text-on-surface placeholder-on-surface-variant/60 focus:outline-none focus:border-primary"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-navy-deep mb-1.5">
+            <label className="block text-xs font-semibold text-on-surface mb-1.5">
               Ticker Symbol (optional)
             </label>
             <input
@@ -156,11 +158,11 @@ export function UploadPage({ onUploadSuccess, onSamplesLoaded }: UploadPageProps
               value={ticker}
               onChange={(e) => setTicker(e.target.value)}
               placeholder="e.g. AAPL, MSFT"
-              className="w-full rounded-lg bg-surface-low border border-outline-variant px-3.5 py-2.5 text-sm text-on-surface placeholder-on-surface-variant/60 focus:outline-none focus:border-navy-deep"
+              className="w-full rounded-xl bg-surface-low border border-outline-variant px-3.5 py-2.5 text-sm text-on-surface placeholder-on-surface-variant/60 focus:outline-none focus:border-primary"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-navy-deep mb-1.5">
+            <label className="block text-xs font-semibold text-on-surface mb-1.5">
               Fiscal Year (optional)
             </label>
             <input
@@ -168,15 +170,15 @@ export function UploadPage({ onUploadSuccess, onSamplesLoaded }: UploadPageProps
               value={fiscalYear}
               onChange={(e) => setFiscalYear(e.target.value)}
               placeholder="e.g. FY2024"
-              className="w-full rounded-lg bg-surface-low border border-outline-variant px-3.5 py-2.5 text-sm text-on-surface placeholder-on-surface-variant/60 focus:outline-none focus:border-navy-deep"
+              className="w-full rounded-xl bg-surface-low border border-outline-variant px-3.5 py-2.5 text-sm text-on-surface placeholder-on-surface-variant/60 focus:outline-none focus:border-primary"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-navy-deep mb-1.5">Document Type</label>
+            <label className="block text-xs font-semibold text-on-surface mb-1.5">Document Type</label>
             <select
               value={documentType}
               onChange={(e) => setDocumentType(e.target.value)}
-              className="w-full rounded-lg bg-surface-low border border-outline-variant px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-navy-deep"
+              className="w-full rounded-xl bg-surface-low border border-outline-variant px-3.5 py-2.5 text-sm text-on-surface focus:outline-none focus:border-primary"
             >
               <option value="Annual Report">Annual Report (10-K)</option>
               <option value="Quarterly Report">Quarterly Report (10-Q)</option>
@@ -191,12 +193,12 @@ export function UploadPage({ onUploadSuccess, onSamplesLoaded }: UploadPageProps
             type="button"
             onClick={handleLoadSamples}
             disabled={loadingSamples}
-            className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-md bg-surface-low hover:bg-surface-container text-navy-deep border border-outline-variant text-xs font-semibold transition-colors flex items-center gap-2 disabled:opacity-50"
+            className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-full bg-surface-low hover:bg-surface-container text-on-surface border border-outline-variant text-xs font-semibold transition-colors flex items-center gap-2 disabled:opacity-50"
           >
             {loadingSamples ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <Sparkles className="w-4 h-4 text-champagne-gold" />
+              <Sparkles className="w-4 h-4 text-espresso-dark" />
             )}
             Ensure Sample Reports Loaded
           </button>
@@ -204,7 +206,7 @@ export function UploadPage({ onUploadSuccess, onSamplesLoaded }: UploadPageProps
           <button
             type="submit"
             disabled={uploading || !file}
-            className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-md bg-navy-deep hover:bg-navy-muted text-white text-sm font-semibold transition-colors flex items-center gap-2 disabled:opacity-50"
+            className="w-full sm:w-auto justify-center px-6 py-2.5 rounded-full bg-primary hover:bg-primary-container text-on-primary text-sm font-semibold transition-colors flex items-center gap-2 disabled:opacity-50"
           >
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileUp className="w-4 h-4" />}
             {uploading ? 'Extracting & Analyzing...' : 'Upload & Analyze PDF'}

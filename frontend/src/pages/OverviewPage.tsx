@@ -2,22 +2,19 @@ import { useState } from 'react';
 import {
   ArrowRight,
   Building2,
-  CheckCircle2,
-  Cpu,
   FileText,
   Layers,
   Loader2,
+  Quote,
   Scale,
-  ShieldCheck,
   Sparkles,
   TrendingUp,
   Wallet,
 } from 'lucide-react';
 import {
-  Bar,
-  BarChart,
+  Area,
+  AreaChart,
   CartesianGrid,
-  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -28,6 +25,7 @@ import type { DashboardOverview, DocumentSummary, FinancialMetric, NavTab } from
 
 interface OverviewPageProps {
   overview: DashboardOverview;
+  searchQuery: string;
   onInspectDocument: (docId: number, targetPage?: number) => void;
   onNavigate: (tab: NavTab) => void;
   onSamplesLoaded: () => void;
@@ -49,39 +47,44 @@ function formatMillions(val: number | null | undefined): string {
 
 export function OverviewPage({
   overview,
+  searchQuery,
   onInspectDocument,
   onNavigate,
   onSamplesLoaded,
 }: OverviewPageProps) {
   const [selectedDocId, setSelectedDocId] = useState<number>(overview.documents[0]?.id ?? 0);
   const [selectedMetricKey, setSelectedMetricKey] = useState<string>('revenue');
-  const [chartMode, setChartMode] = useState<'performance' | 'balance'>('performance');
   const [loadingSamples, setLoadingSamples] = useState(false);
 
   const activeDoc: DocumentSummary | undefined =
     overview.documents.find((d) => d.id === selectedDocId) ?? overview.documents[0];
 
+  const metricsList = activeDoc?.metrics ?? [];
+  const q = searchQuery.trim().toLowerCase();
+  const filteredMetrics = metricsList.filter(
+    (m) =>
+      !q ||
+      m.metric_label.toLowerCase().includes(q) ||
+      (m.raw_text ?? '').toLowerCase().includes(q) ||
+      String(m.page_number ?? '').includes(q)
+  );
+
   const activeMetric: FinancialMetric | undefined =
-    activeDoc?.metrics.find((m) => m.metric_key === selectedMetricKey) ?? activeDoc?.metrics[0];
+    metricsList.find((m) => m.metric_key === selectedMetricKey) ?? metricsList[0];
 
-  const revenueMetric = activeDoc?.metrics.find((m) => m.metric_key === 'revenue');
+  const revenueMetric = metricsList.find((m) => m.metric_key === 'revenue');
+  const netIncomeMetric = metricsList.find((m) => m.metric_key === 'net_income');
+  const cashFlowMetric = metricsList.find((m) => m.metric_key === 'cash_flow');
 
-  const meanConfidence =
-    activeDoc && activeDoc.metrics.length > 0
-      ? Math.round(
-          (activeDoc.metrics.reduce((acc, m) => acc + (m.confidence || 0), 0) /
-            activeDoc.metrics.length) *
-            1000
-        ) / 10
-      : 0;
+  const netMarginPct =
+    revenueMetric?.value && netIncomeMetric?.value
+      ? `${((netIncomeMetric.value / revenueMetric.value) * 100).toFixed(1)}%`
+      : '—';
 
-  const chartData = overview.metrics_comparison.map((row) => ({
-    name: row.ticker !== 'N/A' ? row.ticker : row.company_name.slice(0, 12),
-    'Total Revenue': row.revenue ?? 0,
-    'Operating Cash Flow': row.cash_flow ?? 0,
+  const waveData = overview.metrics_comparison.map((row) => ({
+    name: row.ticker !== 'N/A' ? row.ticker : row.company_name.slice(0, 8),
+    Revenue: row.revenue ?? 0,
     'Net Income': row.net_income ?? 0,
-    'Total Assets': row.total_assets ?? 0,
-    'Total Liabilities': row.total_liabilities ?? 0,
   }));
 
   const handleEnsureSamples = async () => {
@@ -94,158 +97,136 @@ export function OverviewPage({
     }
   };
 
+  if (!activeDoc) {
+    return (
+      <div className="rounded-2xl bg-surface-lowest border border-outline-variant p-8 text-center space-y-4">
+        <p className="font-headline text-xl font-semibold text-on-surface">
+          No financial documents loaded yet
+        </p>
+        <p className="text-sm text-on-surface-variant">
+          Upload a 10-K or annual report PDF, or load the bundled Phase 1 sample reports.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={handleEnsureSamples}
+            disabled={loadingSamples}
+            className="px-5 py-2.5 rounded-full bg-surface-low border border-outline-variant text-sm font-semibold text-on-surface inline-flex items-center gap-2"
+          >
+            {loadingSamples ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+            Load Sample Reports
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('upload')}
+            className="px-5 py-2.5 rounded-full bg-primary text-on-primary text-sm font-semibold inline-flex items-center gap-2"
+          >
+            Upload PDF <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* Hero Executive Overview Band */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
-          {/* Left Editorial Intro */}
-          <div className="lg:col-span-7 min-w-0 flex flex-col gap-3 sm:gap-4">
-            <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-secondary font-semibold">
-              Phase 1 · Deterministic Financial Intelligence
-            </span>
-            <h1 className="font-display text-3xl sm:text-[44px] leading-[1.15] font-semibold text-navy-deep tracking-tight">
-              Financial Clarity.
-              <span className="block text-secondary">Verified Evidence.</span>
-            </h1>
-            <p className="text-sm sm:text-[15px] text-on-surface-variant leading-relaxed max-w-xl">
-              Deterministic page-by-page extraction across 10-K and annual filings. Every metric is
-              normalized to USD Millions with raw source citations and zero LLM fabrication.
-            </p>
-
-            {/* Filing Switcher Pills */}
-            <div className="flex flex-wrap items-center gap-2 pt-1 sm:pt-2">
-              {overview.documents.map((doc) => {
-                const isSelected = activeDoc?.id === doc.id;
-                return (
-                  <button
-                    key={doc.id}
-                    onClick={() => setSelectedDocId(doc.id)}
-                    className={`px-3 sm:px-3.5 py-2 rounded-md text-xs font-semibold border transition-colors ${
-                      isSelected
-                        ? 'bg-navy-deep text-white border-navy-deep'
-                        : 'bg-surface-lowest text-on-surface-variant border-outline-variant hover:border-navy-deep hover:text-navy-deep'
-                    }`}
-                  >
-                    {doc.ticker || doc.company_name?.slice(0, 12) || doc.filename}
-                  </button>
-                );
-              })}
-
-              <button
-                onClick={handleEnsureSamples}
-                disabled={loadingSamples}
-                className="px-3 sm:px-3.5 py-2 rounded-md text-xs font-semibold border border-outline-variant bg-surface-lowest text-navy-deep hover:bg-surface-low transition-colors inline-flex items-center gap-1.5"
-              >
-                {loadingSamples ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Sparkles className="w-3.5 h-3.5 text-champagne-gold" />
-                )}
-                Ensure Samples Loaded
-              </button>
-            </div>
-          </div>
-
-          {/* Right Deep Navy Spotlight Card */}
-          <div className="lg:col-span-5 min-w-0">
-            <div className="rounded-2xl bg-navy-deep text-white p-5 sm:p-6 shadow-xl border border-navy-muted relative overflow-hidden">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-champagne-gold">
-                  {activeDoc?.ticker || 'FILING'} · {activeDoc?.fiscal_year || 'FY2024'}
+    <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8 items-start">
+      {/* Center-Left Column (8 cols): Featured Filing + 2-Up Ratios + Metrics Ledger + Evidence Quote */}
+      <div className="xl:col-span-8 min-w-0 flex flex-col gap-6 lg:gap-8">
+        {/* Top Row: Featured Terracotta Card + 2-Up Ratio Mini Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+          <article className="md:col-span-7 bg-primary text-on-primary rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <span className="text-[11px] font-semibold text-on-primary/80 uppercase tracking-wider">
+                  {activeDoc.fiscal_year || 'FY2024'} · {activeDoc.document_type}
                 </span>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-mono text-champagne-gold">
-                  <CheckCircle2 className="w-3 h-3" />
-                  {revenueMetric ? `${Math.round(revenueMetric.confidence * 100)}%` : 'Ready'}
-                </span>
+                <h1 className="font-headline text-2xl sm:text-[28px] leading-tight font-semibold text-on-primary mt-1 break-words">
+                  {activeDoc.company_name || activeDoc.filename}
+                </h1>
               </div>
+              <span className="shrink-0 px-3 py-1 rounded-full bg-primary-container text-on-primary font-mono text-xs font-medium tabular-nums">
+                {revenueMetric?.confidence ? `${Math.round(revenueMetric.confidence * 100)}% Match` : 'Parsed'}
+              </span>
+            </div>
 
-              <p className="text-xs text-slate-300 font-medium">Total Revenue Extracted</p>
-              <div className="flex items-baseline justify-between gap-4 mt-1">
-                <p className="font-mono text-3xl sm:text-4xl font-semibold text-white">
+            <div className="flex items-center justify-between gap-4 pt-4 border-t border-primary-container">
+              <div>
+                <span className="text-[11px] font-semibold text-on-primary/80">Total Revenue</span>
+                <p className="font-mono text-2xl font-semibold text-on-primary tabular-nums mt-0.5">
                   {formatMillions(revenueMetric?.value)}
                 </p>
-                <span className="text-xs font-mono text-slate-300">
-                  {revenueMetric?.page_number ? `Source: p. ${revenueMetric.page_number}` : 'Pending'}
-                </span>
               </div>
-
-              {/* Minimal Gold Trajectory Visual */}
-              <div className="mt-6 pt-4 border-t border-white/10">
-                <svg viewBox="0 0 320 64" className="w-full h-14" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="goldFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#C59B5F" stopOpacity="0.35" />
-                      <stop offset="100%" stopColor="#C59B5F" stopOpacity="0.0" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M8 52 L85 44 L165 36 L240 24 L312 12 L312 62 L8 62 Z"
-                    fill="url(#goldFill)"
-                  />
-                  <path
-                    d="M8 52 L85 44 L165 36 L240 24 L312 12"
-                    fill="none"
-                    stroke="#C59B5F"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                  />
-                  {[
-                    [8, 52],
-                    [85, 44],
-                    [165, 36],
-                    [240, 24],
-                    [312, 12],
-                  ].map(([cx, cy], idx) => (
-                    <circle key={idx} cx={cx} cy={cy} r="3.5" fill="#C59B5F" />
-                  ))}
-                </svg>
-                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 mt-1">
-                  <span>{activeDoc?.page_count ?? 0} Pages</span>
-                  <span>{activeDoc?.sections.length ?? 0} Sections</span>
-                  <span className="text-champagne-gold">{activeDoc?.word_count.toLocaleString() ?? 0} Words</span>
-                </div>
+              <div className="text-right">
+                <span className="text-[11px] font-semibold text-on-primary/80">Net Margin</span>
+                <p className="font-mono text-base font-semibold text-on-primary tabular-nums mt-0.5">
+                  {netMarginPct}
+                </p>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </article>
 
-      {/* Public Data & Verification Standards Strip */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="rounded-xl bg-surface-lowest border border-outline-variant px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-[11px] font-mono uppercase tracking-widest text-on-surface-variant font-semibold">
-            Public Data &amp; Verification Standards
-          </span>
-          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-navy-deep">
-            <span>SEC EDGAR</span>
-            <span>FRED Macro</span>
-            <span>FinQA</span>
-            <span>CFPB</span>
-            <span className="text-secondary font-mono">Deterministic pypdf</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Normalized Statement Figures (3x2 Interactive Cards) */}
-      {activeDoc && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-4">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <span className="text-[11px] font-mono uppercase tracking-widest text-secondary font-semibold">
-                Extracted Financial Metrics
+          {/* 2-Up Key Ratios */}
+          <div className="md:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={() => setSelectedMetricKey('net_income')}
+              className={`text-left bg-surface-lowest border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 transition-colors ${
+                selectedMetricKey === 'net_income'
+                  ? 'border-primary ring-1 ring-primary'
+                  : 'border-outline-variant hover:border-primary'
+              }`}
+            >
+              <span className="w-10 h-10 rounded-full bg-sand-soft text-on-primary flex items-center justify-center">
+                <Building2 className="w-5 h-5" />
               </span>
-              <h2 className="font-display text-2xl sm:text-[28px] font-semibold text-navy-deep mt-0.5">
-                Normalized Statement Figures
-              </h2>
-            </div>
-            <p className="text-xs text-on-surface-variant">
-              Click any metric card to inspect its raw PDF evidence snippet and page citation below.
-            </p>
-          </div>
+              <div>
+                <span className="text-xs text-on-surface-variant">Net Income</span>
+                <p className="font-mono text-sm sm:text-base font-semibold text-on-surface tabular-nums mt-1">
+                  {formatMillions(netIncomeMetric?.value)}
+                </p>
+              </div>
+            </button>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {activeDoc.metrics.map((m) => {
+            <button
+              type="button"
+              onClick={() => setSelectedMetricKey('cash_flow')}
+              className={`text-left bg-surface-lowest border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 transition-colors ${
+                selectedMetricKey === 'cash_flow'
+                  ? 'border-primary ring-1 ring-primary'
+                  : 'border-outline-variant hover:border-primary'
+              }`}
+            >
+              <span className="w-10 h-10 rounded-full bg-secondary-container text-secondary flex items-center justify-center">
+                <Wallet className="w-5 h-5" />
+              </span>
+              <div>
+                <span className="text-xs text-on-surface-variant">Operating Cash</span>
+                <p className="font-mono text-sm sm:text-base font-semibold text-on-surface tabular-nums mt-1">
+                  {formatMillions(cashFlowMetric?.value)}
+                </p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        {/* Extracted Statement Metrics Ledger */}
+        <section className="bg-surface-lowest border border-outline-variant rounded-2xl p-5 sm:p-7 flex flex-col gap-4">
+          <header className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-headline text-xl sm:text-[22px] font-semibold text-on-surface">
+                Extracted Statement Metrics
+              </h2>
+              <p className="text-xs text-on-surface-variant mt-0.5">
+                Click any row to inspect its deterministic PDF evidence snippet
+              </p>
+            </div>
+            <span className="font-mono text-xs text-on-surface-variant tabular-nums">
+              {filteredMetrics.length} metrics
+            </span>
+          </header>
+
+          <div className="divide-y divide-outline-variant/60">
+            {filteredMetrics.map((m) => {
               const Icon = METRIC_ICONS[m.metric_key] ?? FileText;
               const isSelected = activeMetric?.metric_key === m.metric_key;
               return (
@@ -253,310 +234,190 @@ export function OverviewPage({
                   key={m.id}
                   type="button"
                   onClick={() => setSelectedMetricKey(m.metric_key)}
-                  className={`text-left rounded-xl bg-surface-lowest p-5 transition-all border ${
-                    isSelected
-                      ? 'border-navy-deep ring-1 ring-navy-deep shadow-md'
-                      : 'border-outline-variant hover:border-navy-muted'
+                  className={`w-full py-3.5 px-2.5 flex items-center justify-between gap-3 text-left rounded-xl transition-colors ${
+                    isSelected ? 'bg-surface-low' : 'hover:bg-surface-low'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-semibold text-navy-deep">{m.metric_label}</p>
-                      <p className="text-[11px] font-mono text-on-surface-variant mt-0.5">
-                        {m.page_number ? `Page ${m.page_number} · ${Math.round(m.confidence * 100)}%` : 'Not matched'}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
+                        isSelected
+                          ? 'bg-primary text-on-primary'
+                          : 'bg-surface-container text-on-surface-variant'
+                      }`}
+                    >
+                      <Icon className="w-[18px] h-[18px]" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-on-surface truncate">{m.metric_label}</p>
+                      <p className="text-xs text-on-surface-variant truncate">
+                        {m.page_number ? `Page ${m.page_number}` : 'Not matched'} · {m.extraction_method}
                       </p>
                     </div>
-                    <div className="w-8 h-8 rounded-full bg-surface-low border border-outline-variant flex items-center justify-center text-secondary">
-                      <Icon className="w-4 h-4" />
-                    </div>
                   </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="font-mono text-sm font-semibold text-on-surface tabular-nums">
+                      {formatMillions(m.value)}
+                    </span>
+                    <span className="font-mono text-xs font-medium text-secondary tabular-nums">
+                      {Math.round(m.confidence * 100)}%
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+            {filteredMetrics.length === 0 && (
+              <p className="py-6 text-center text-xs text-on-surface-variant">
+                No metrics match &ldquo;{searchQuery}&rdquo;.
+              </p>
+            )}
+          </div>
+        </section>
 
-                  <p className="font-mono text-2xl font-semibold text-navy-deep mt-4">
-                    {formatMillions(m.value)}
-                  </p>
+        {/* Deterministic Evidence Callout */}
+        <article className="bg-surface-low border border-outline-variant rounded-2xl p-5 sm:p-7 flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Quote className="w-5 h-5 text-espresso-dark shrink-0" />
+              <h3 className="text-sm sm:text-[15px] font-semibold text-on-surface truncate">
+                {activeMetric?.metric_label ?? 'Evidence'} —{' '}
+                {activeMetric?.page_number ? `Page ${activeMetric.page_number} Evidence` : 'No page match'}
+              </h3>
+            </div>
+            {activeMetric && activeMetric.confidence > 0 && (
+              <span className="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container text-xs font-semibold tabular-nums">
+                {Math.round(activeMetric.confidence * 100)}% Match
+              </span>
+            )}
+          </div>
+          <blockquote className="font-mono text-xs text-on-surface-variant leading-relaxed break-words">
+            {activeMetric?.raw_text
+              ? `"${activeMetric.raw_text}"`
+              : 'No matching text snippet found for this metric in the uploaded PDF.'}
+          </blockquote>
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-on-surface-variant">{activeDoc.summary_method}</span>
+            <button
+              type="button"
+              onClick={() => onInspectDocument(activeDoc.id, activeMetric?.page_number ?? 1)}
+              className="font-semibold text-secondary hover:text-on-surface inline-flex items-center gap-1"
+            >
+              Inspect Full Page <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </article>
+      </div>
 
-                  <div className="mt-4 pt-3 border-t border-surface-container flex items-center justify-between text-xs font-medium text-on-surface-variant">
-                    <span>{isSelected ? 'Inspecting evidence' : 'Inspect evidence'}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-navy-deep" />
+      {/* Right Rail (4 cols): Smooth Revenue Wave Chart + Stacked Indexed Filings */}
+      <aside className="xl:col-span-4 min-w-0 flex flex-col gap-6 lg:gap-8">
+        <article className="bg-surface-lowest border border-outline-variant rounded-2xl p-5 sm:p-7 flex flex-col gap-4">
+          <header className="flex items-start justify-between gap-2">
+            <div>
+              <span className="text-xs text-on-surface-variant">Portfolio Revenue Pace</span>
+              <p className="font-mono text-2xl font-semibold text-on-surface tabular-nums mt-0.5">
+                {formatMillions(revenueMetric?.value)}
+              </p>
+            </div>
+            <span className="px-2.5 py-1 rounded-full bg-surface-low border border-outline-variant text-xs font-semibold text-on-surface-variant">
+              {activeDoc.fiscal_year || 'FY2024'}
+            </span>
+          </header>
+
+          <div className="h-44 w-full min-w-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={waveData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="terracottaFade" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#B28867" stopOpacity={0.28} />
+                    <stop offset="100%" stopColor="#B28867" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#EAE8E6" />
+                <XAxis dataKey="name" stroke="#52443E" fontSize={11} />
+                <YAxis stroke="#52443E" fontSize={11} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#FCF9F7',
+                    borderColor: '#D7C2BA',
+                    color: '#1B1C1B',
+                    borderRadius: '12px',
+                    fontSize: '12px',
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="Revenue"
+                  stroke="#B28867"
+                  strokeWidth={2.5}
+                  fill="url(#terracottaFade)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </article>
+
+        {/* Stacked Indexed Filings */}
+        <section className="bg-surface-lowest border border-outline-variant rounded-2xl p-5 sm:p-7 flex flex-col gap-4">
+          <header className="flex items-center justify-between gap-2">
+            <h2 className="text-[15px] font-semibold text-on-surface">Indexed Filings</h2>
+            <button
+              type="button"
+              onClick={handleEnsureSamples}
+              disabled={loadingSamples}
+              className="text-xs font-semibold text-secondary hover:text-on-surface inline-flex items-center gap-1"
+            >
+              {loadingSamples ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="w-3.5 h-3.5 text-espresso-dark" />
+              )}
+              Seed Samples
+            </button>
+          </header>
+
+          <div className="flex flex-col gap-2.5">
+            {overview.documents.map((doc) => {
+              const isSelected = doc.id === activeDoc.id;
+              const docNetIncome = doc.metrics.find((m) => m.metric_key === 'net_income')?.value;
+              return (
+                <button
+                  key={doc.id}
+                  type="button"
+                  onClick={() => setSelectedDocId(doc.id)}
+                  className={`w-full text-left border rounded-2xl p-4 flex items-center justify-between gap-3 transition-colors ${
+                    isSelected
+                      ? 'bg-secondary-container text-on-secondary-container border-secondary'
+                      : 'bg-surface-low text-on-surface border-outline-variant hover:border-primary'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold truncate">
+                      {doc.company_name || doc.filename}
+                    </p>
+                    <p className="font-mono text-xs opacity-80 mt-0.5">
+                      {doc.page_count} pages · {doc.ticker || 'DOC'}
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="font-mono text-sm font-semibold tabular-nums">
+                      {formatMillions(docNetIncome)}
+                    </p>
+                    <p className="text-[11px] font-semibold">{isSelected ? 'Active' : 'Select'}</p>
                   </div>
                 </button>
               );
             })}
           </div>
-        </section>
-      )}
 
-      {/* Deep Navy KPI Strip */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="rounded-2xl bg-navy-deep text-white px-6 py-6 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
-          <div>
-            <FileText className="w-5 h-5 text-champagne-gold mx-auto mb-2" />
-            <p className="font-mono text-2xl font-semibold">{overview.total_documents}</p>
-            <p className="text-xs text-slate-300 mt-0.5">Ingested Annual Reports</p>
-          </div>
-          <div>
-            <Layers className="w-5 h-5 text-champagne-gold mx-auto mb-2" />
-            <p className="font-mono text-2xl font-semibold">{overview.total_pages}</p>
-            <p className="text-xs text-slate-300 mt-0.5">Normalized PDF Pages</p>
-          </div>
-          <div>
-            <ShieldCheck className="w-5 h-5 text-champagne-gold mx-auto mb-2" />
-            <p className="font-mono text-2xl font-semibold">{meanConfidence}%</p>
-            <p className="text-xs text-slate-300 mt-0.5">Mean Extraction Confidence</p>
-          </div>
-          <div>
-            <Cpu className="w-5 h-5 text-champagne-gold mx-auto mb-2" />
-            <p className="font-mono text-2xl font-semibold">0</p>
-            <p className="text-xs text-slate-300 mt-0.5">Fabricated Figures (CPU-Only)</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Cross-Filing Benchmark + Evidence Trail */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Recharts Cross-Filing Benchmark */}
-        <div className="lg:col-span-7 min-w-0 rounded-2xl bg-surface-lowest border border-outline-variant p-4 sm:p-6">
-          <span className="text-[11px] font-mono uppercase tracking-widest text-secondary font-semibold">
-            Cross-Filing Benchmark
-          </span>
-          <h3 className="font-display text-xl sm:text-2xl font-semibold text-navy-deep mt-0.5">
-            Financial Statement Comparison
-          </h3>
-
-          <div className="inline-flex flex-wrap rounded-lg bg-surface-low p-1 border border-outline-variant mt-4 mb-5 gap-1">
-            <button
-              onClick={() => setChartMode('performance')}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                chartMode === 'performance' ? 'bg-navy-deep text-white' : 'text-on-surface-variant'
-              }`}
-            >
-              Revenue &amp; Cash Flow
-            </button>
-            <button
-              onClick={() => setChartMode('balance')}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                chartMode === 'balance' ? 'bg-navy-deep text-white' : 'text-on-surface-variant'
-              }`}
-            >
-              Assets vs. Liabilities
-            </button>
-          </div>
-
-          <div className="h-56 sm:h-64 w-full min-w-0">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E0E2EA" />
-                <XAxis dataKey="name" stroke="#44474D" fontSize={12} />
-                <YAxis stroke="#44474D" fontSize={12} width={45} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#0A1F38',
-                    borderColor: '#1E314B',
-                    color: '#FFFFFF',
-                    borderRadius: '8px',
-                  }}
-                />
-                <Legend wrapperStyle={{ fontSize: '12px' }} />
-                {chartMode === 'performance' ? (
-                  <>
-                    <Bar dataKey="Total Revenue" fill="#0A1F38" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Operating Cash Flow" fill="#C59B5F" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Net Income" fill="#354863" radius={[4, 4, 0, 0]} />
-                  </>
-                ) : (
-                  <>
-                    <Bar dataKey="Total Assets" fill="#0A1F38" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Total Liabilities" fill="#C59B5F" radius={[4, 4, 0, 0]} />
-                  </>
-                )}
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Right: Evidence Trail */}
-        <div className="lg:col-span-5 min-w-0 rounded-2xl bg-surface-lowest border border-outline-variant p-4 sm:p-6 flex flex-col justify-between">
-          <div className="min-w-0">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-mono uppercase tracking-widest text-secondary font-semibold">
-                Evidence Trail
-              </span>
-              {activeMetric && activeMetric.confidence > 0 && (
-                <span className="px-2.5 py-0.5 rounded-full bg-success-container text-success text-[11px] font-semibold">
-                  {Math.round(activeMetric.confidence * 100)}% Match
-                </span>
-              )}
-            </div>
-            <h3 className="font-display text-xl sm:text-2xl font-semibold text-navy-deep mt-0.5">
-              {activeMetric?.metric_label ?? 'Select a Metric'}
-            </h3>
-
-            <div className="mt-4 rounded-xl bg-surface-low border border-outline-variant p-4 grid grid-cols-2 gap-3">
-              <div>
-                <p className="text-[11px] text-on-surface-variant">Normalized Value</p>
-                <p className="font-mono text-base font-semibold text-navy-deep mt-0.5">
-                  {formatMillions(activeMetric?.value)}
-                </p>
-              </div>
-              <div>
-                <p className="text-[11px] text-on-surface-variant">Document &amp; Page</p>
-                <p className="font-mono text-base font-semibold text-secondary mt-0.5">
-                  {activeDoc?.ticker || 'DOC'} · {activeMetric?.page_number ? `p. ${activeMetric.page_number}` : 'N/A'}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-4">
-              <p className="text-[11px] text-on-surface-variant">Extraction Method</p>
-              <p className="text-sm font-semibold text-navy-deep mt-0.5">
-                {activeMetric?.extraction_method ?? 'Deterministic Regex Pattern'}
-              </p>
-            </div>
-
-            <div className="mt-4 rounded-xl bg-surface-low border border-outline-variant p-4">
-              <p className="text-[10px] font-mono uppercase tracking-widest text-on-surface-variant font-semibold mb-1.5">
-                Raw PDF Evidence Snippet
-              </p>
-              <p className="font-mono text-xs text-on-surface leading-relaxed break-words">
-                {activeMetric?.raw_text ? `"${activeMetric.raw_text}"` : 'No matching evidence snippet found.'}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-5 pt-4 border-t border-surface-container flex items-center justify-between text-xs">
-            <span className="text-on-surface-variant">Deterministic pypdf parser</span>
-            {activeDoc && (
-              <button
-                onClick={() => onInspectDocument(activeDoc.id, activeMetric?.page_number ?? 1)}
-                className="font-semibold text-navy-deep hover:text-secondary inline-flex items-center gap-1"
-              >
-                Jump to Page <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Ingested Financial Filings Table */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-3">
-        <div className="flex items-end justify-between gap-2">
-          <div>
-            <span className="text-[11px] font-mono uppercase tracking-widest text-secondary font-semibold">
-              Document History
-            </span>
-            <h2 className="font-display text-2xl font-semibold text-navy-deep mt-0.5">
-              Ingested Financial Filings
-            </h2>
-          </div>
           <button
+            type="button"
             onClick={() => onNavigate('history')}
-            className="text-xs font-mono text-on-surface-variant hover:text-navy-deep"
+            className="text-xs font-semibold text-secondary hover:text-on-surface text-right pt-1"
           >
-            {overview.total_documents} filings indexed →
+            Manage all {overview.total_documents} filings →
           </button>
-        </div>
-
-        {/* Mobile Cards */}
-        <div className="md:hidden space-y-3">
-          {overview.documents.map((doc) => {
-            const netIncome = doc.metrics.find((m) => m.metric_key === 'net_income')?.value;
-            const isActive = activeDoc?.id === doc.id;
-            return (
-              <div
-                key={doc.id}
-                className="rounded-xl bg-surface-lowest border border-outline-variant p-4 space-y-3"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-semibold text-sm text-navy-deep truncate">
-                      {doc.company_name || doc.filename}
-                    </p>
-                    <p className="font-mono text-[11px] text-on-surface-variant truncate mt-0.5">
-                      {doc.filename}
-                    </p>
-                  </div>
-                  <span
-                    className={`shrink-0 px-2 py-0.5 rounded text-[11px] font-mono font-semibold ${
-                      isActive ? 'bg-[#FFEEDC] text-secondary' : 'bg-surface-low text-on-surface-variant'
-                    }`}
-                  >
-                    {doc.ticker || 'N/A'}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-xs pt-2 border-t border-surface-container">
-                  <span className="font-mono text-on-surface-variant">
-                    {doc.page_count}p · {doc.sections.length} sec ·{' '}
-                    <strong className="text-navy-deep">{formatMillions(netIncome)}</strong>
-                  </span>
-                  <button
-                    onClick={() => onInspectDocument(doc.id)}
-                    className="font-semibold text-navy-deep hover:text-secondary inline-flex items-center gap-1"
-                  >
-                    Inspect <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Desktop Table */}
-        <div className="hidden md:block rounded-2xl bg-surface-lowest border border-outline-variant overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-surface-low border-b border-outline-variant text-xs text-on-surface-variant">
-                <tr>
-                  <th className="px-5 py-3.5 font-semibold">Filing Name</th>
-                  <th className="px-4 py-3.5 font-semibold">Ticker</th>
-                  <th className="px-4 py-3.5 font-semibold">Pages</th>
-                  <th className="px-4 py-3.5 font-semibold">Sections</th>
-                  <th className="px-4 py-3.5 font-semibold text-right">Net Income</th>
-                  <th className="px-5 py-3.5 font-semibold text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-surface-container">
-                {overview.documents.map((doc) => {
-                  const netIncome = doc.metrics.find((m) => m.metric_key === 'net_income')?.value;
-                  const isActive = activeDoc?.id === doc.id;
-                  return (
-                    <tr key={doc.id} className="hover:bg-surface-low/60 transition-colors">
-                      <td className="px-5 py-3.5 font-mono text-xs text-navy-deep font-medium">
-                        {doc.filename}
-                      </td>
-                      <td className="px-4 py-3.5">
-                        <span
-                          className={`px-2 py-0.5 rounded text-[11px] font-mono font-semibold ${
-                            isActive
-                              ? 'bg-[#FFEEDC] text-secondary'
-                              : 'bg-surface-low text-on-surface-variant'
-                          }`}
-                        >
-                          {doc.ticker || 'N/A'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-on-surface-variant">{doc.page_count}</td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-on-surface-variant">
-                        {doc.sections.length}
-                      </td>
-                      <td className="px-4 py-3.5 text-right font-mono text-xs font-semibold text-navy-deep">
-                        {formatMillions(netIncome)}
-                      </td>
-                      <td className="px-5 py-3.5 text-right">
-                        <button
-                          onClick={() => onInspectDocument(doc.id)}
-                          className="text-xs font-semibold text-navy-deep hover:text-secondary inline-flex items-center gap-1"
-                        >
-                          {isActive ? 'Active' : 'Inspect'} <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+        </section>
+      </aside>
     </div>
   );
 }

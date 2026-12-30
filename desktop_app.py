@@ -67,12 +67,12 @@ def main():
     icon_path = ROOT_DIR / "finsage_v2.ico"
 
     webview.create_window(
-        title="FinSage AI — Financial Intelligence Platform",
+        title="FinSage AI — Warm Atelier Workspace",
         url=base_url,
         width=1360,
         height=860,
         min_size=(1024, 680),
-        background_color="#060d1b",
+        background_color="#FCF9F7",
     )
     webview.start(icon=str(icon_path) if icon_path.exists() else None)
 

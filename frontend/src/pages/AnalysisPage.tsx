@@ -7,6 +7,7 @@ interface AnalysisPageProps {
   documents: DocumentSummary[];
   selectedDocId: number | null;
   initialPage?: number;
+  searchQuery?: string;
   onSelectDocId: (id: number) => void;
 }
 
@@ -14,6 +15,7 @@ export function AnalysisPage({
   documents,
   selectedDocId,
   initialPage = 1,
+  searchQuery = '',
   onSelectDocId,
 }: AnalysisPageProps) {
   const [detail, setDetail] = useState<DocumentDetail | null>(null);
@@ -55,24 +57,32 @@ export function AnalysisPage({
 
   if (documents.length === 0) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
-        <div className="rounded-2xl bg-surface-lowest border border-outline-variant p-8 text-center">
-          <p className="text-navy-deep font-medium">No documents available for analysis.</p>
-        </div>
+      <div className="rounded-2xl bg-surface-lowest border border-outline-variant p-8 text-center">
+        <p className="text-on-surface font-medium">No documents available for analysis.</p>
       </div>
     );
   }
 
+  const q = searchQuery.trim().toLowerCase();
+  const visibleSections =
+    detail?.sections.filter(
+      (s) =>
+        !q ||
+        s.title.toLowerCase().includes(q) ||
+        (s.excerpt ?? '').toLowerCase().includes(q) ||
+        String(s.page_start).includes(q)
+    ) ?? [];
+
   const currentPageObj = detail?.pages.find((p) => p.page_number === activePage) ?? detail?.pages[0];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <span className="text-[11px] font-mono uppercase tracking-widest text-secondary font-semibold">
             Document Analysis
           </span>
-          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-navy-deep mt-0.5">
+          <h2 className="font-headline text-2xl sm:text-3xl font-semibold text-on-surface mt-0.5">
             Section Navigator &amp; Page Evidence
           </h2>
         </div>
@@ -80,7 +90,7 @@ export function AnalysisPage({
         <select
           value={effectiveId ?? ''}
           onChange={(e) => onSelectDocId(Number(e.target.value))}
-          className="w-full md:w-auto max-w-full rounded-lg bg-surface-lowest border border-outline-variant px-3.5 py-2 text-sm font-medium text-navy-deep focus:outline-none focus:border-navy-deep"
+          className="w-full md:w-auto max-w-full rounded-full bg-surface-lowest border border-outline-variant px-4 py-2 text-sm font-medium text-on-surface focus:outline-none focus:border-primary"
         >
           {documents.map((doc) => (
             <option key={doc.id} value={doc.id}>
@@ -92,13 +102,13 @@ export function AnalysisPage({
       </div>
 
       {loading && (
-        <div className="flex items-center gap-2 text-navy-deep text-sm py-8">
-          <Loader2 className="w-4 h-4 animate-spin" /> Loading document analysis...
+        <div className="flex items-center gap-2 text-on-surface text-sm py-8">
+          <Loader2 className="w-4 h-4 animate-spin text-espresso-dark" /> Loading document analysis...
         </div>
       )}
 
       {error && (
-        <div className="rounded-xl bg-[#FFDAD6] border border-error/30 px-4 py-3 text-sm text-error">
+        <div className="rounded-2xl bg-error-container border border-error/30 px-4 py-3 text-sm text-on-error-container">
           {error}
         </div>
       )}
@@ -108,11 +118,11 @@ export function AnalysisPage({
           <div className="lg:col-span-1 min-w-0 space-y-6">
             <div className="rounded-2xl bg-surface-lowest border border-outline-variant p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h3 className="text-sm font-semibold text-navy-deep flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-secondary" />
+                <h3 className="text-sm font-semibold text-on-surface flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-espresso-dark" />
                   Document Summary
                 </h3>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-surface-low text-on-surface-variant border border-outline-variant">
+                <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container">
                   {detail.summary_method}
                 </span>
               </div>
@@ -122,28 +132,30 @@ export function AnalysisPage({
             </div>
 
             <div className="rounded-2xl bg-surface-lowest border border-outline-variant p-4 sm:p-5">
-              <h3 className="text-sm font-semibold text-navy-deep flex items-center gap-2 mb-3">
+              <h3 className="text-sm font-semibold text-on-surface flex items-center gap-2 mb-3">
                 <Tag className="w-4 h-4 text-secondary" />
-                Identified Sections ({detail.sections.length})
+                Identified Sections ({visibleSections.length})
               </h3>
-              {detail.sections.length === 0 ? (
-                <p className="text-xs text-on-surface-variant">No standard financial headings detected.</p>
+              {visibleSections.length === 0 ? (
+                <p className="text-xs text-on-surface-variant">No matching sections detected.</p>
               ) : (
                 <div className="space-y-2.5">
-                  {detail.sections.map((sec) => (
+                  {visibleSections.map((sec) => (
                     <button
                       key={sec.id}
                       onClick={() => setActivePage(sec.page_start)}
                       className="w-full text-left rounded-xl bg-surface-low hover:bg-surface-container border border-outline-variant p-3 transition-colors"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-navy-deep truncate">{sec.title}</span>
-                        <span className="text-[11px] font-mono shrink-0 px-2 py-0.5 rounded bg-navy-deep text-white">
+                        <span className="text-xs font-semibold text-on-surface truncate">{sec.title}</span>
+                        <span className="text-[11px] font-mono shrink-0 px-2.5 py-0.5 rounded-full bg-primary text-on-primary font-semibold">
                           p. {sec.page_start}
                         </span>
                       </div>
                       {sec.excerpt && (
-                        <p className="text-[11px] text-on-surface-variant mt-1 line-clamp-2 break-words">{sec.excerpt}</p>
+                        <p className="text-[11px] text-on-surface-variant mt-1 line-clamp-2 break-words">
+                          {sec.excerpt}
+                        </p>
                       )}
                     </button>
                   ))}
@@ -153,8 +165,8 @@ export function AnalysisPage({
           </div>
 
           <div className="lg:col-span-2 min-w-0 rounded-2xl bg-surface-lowest border border-outline-variant p-4 sm:p-5 flex flex-col">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-surface-container">
-              <h3 className="text-sm font-semibold text-navy-deep flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-outline-variant/60">
+              <h3 className="text-sm font-semibold text-on-surface flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-secondary" />
                 Extracted Page Content ({detail.word_count.toLocaleString()} words)
               </h3>
@@ -163,9 +175,9 @@ export function AnalysisPage({
                   <button
                     key={p.id}
                     onClick={() => setActivePage(p.page_number)}
-                    className={`px-2.5 py-1 rounded-md text-xs font-mono font-medium transition-colors ${
+                    className={`px-3 py-1 rounded-full text-xs font-mono font-semibold transition-colors ${
                       activePage === p.page_number
-                        ? 'bg-navy-deep text-white'
+                        ? 'bg-primary text-on-primary'
                         : 'bg-surface-low text-on-surface-variant hover:bg-surface-container'
                     }`}
                   >

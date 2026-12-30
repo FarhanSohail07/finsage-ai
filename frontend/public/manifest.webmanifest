@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "FinSage AI — Financial Intelligence Platform",
+  "name": "FinSage AI — Warm Atelier Workspace",
   "short_name": "FinSage AI",
   "description": "Autonomous Multi-Agent Financial Intelligence and Risk Analysis Platform",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#060d1b",
-  "theme_color": "#0A1F38",
+  "background_color": "#FCF9F7",
+  "theme_color": "#CEA37F",
   "icons": [
     {
       "src": "./icon-192.png",

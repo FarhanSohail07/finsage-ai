@@ -37,7 +37,7 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: |
-          rm -f package-lock.json
+          rm -f package-lock.json tsconfig.tsbuildinfo
           npm install --no-audit --no-fund
 
       - name: Build FinSage AI PWA

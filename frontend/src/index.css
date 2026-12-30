@@ -6,9 +6,9 @@
   html,
   body {
     overflow-x: hidden;
-    background-color: #F8F9FB;
-    color: #191C1E;
-    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    background-color: #466082;
+    color: #1B1C1B;
+    font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
   }
 }
 
@@ -18,14 +18,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #F2F4F6;
+  background: #F6F3F1;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C4C6CE;
+  background: #D7C2BA;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #74777E;
+  background: #B28867;
 }
